@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tara3D</title>
+<meta name="description" content="Telefon kamerasıyla nesneyi tara, 3D yazıcı için gerçek ölçülü STL al.">
+<meta name="theme-color" content="#11181c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tara3D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon/192.png">
+<link rel="apple-touch-icon" href="ikon/180.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main id="ana" class="ekran acik">
+  <section class="sahne"><canvas id="kapakTuval" aria-label="Örnek taramanın 3B görünümü"></canvas>
+    <header><h1>Tara3D</h1><p>Nesnenin çevresinde dön, baskıya hazır STL al.</p></header>
+    <p class="etiket" id="kapakEtiket"></p>
+  </section>
+  <div class="govde">
+    <button class="dugme birincil" id="basla">Yeni tarama</button>
+    <button class="dugme" id="devam" hidden></button>
+    <div class="ikili"><button class="dugme" id="matAc">Ölçü matını bas</button><button class="dugme" id="fotoSec">Fotoğraflardan oluştur</button></div>
+    <input type="file" id="dosya" accept="image/*" multiple hidden>
+    <section id="kitaplikBolum" hidden><h2>Modellerim</h2><ul id="kitaplik"></ul></section>
+    <section class="nasil"><h2>Nasıl çalışır</h2>
+      <ol><li>Ölçü matını A4 kâğıda, %100 ölçekte bas ve düz bir yere yapıştır.</li><li>Nesneyi matın ortasındaki boş alana koy. Tarama boyunca yerinden oynatma.</li><li>Telefonla çevresinde üç farklı yükseklikten dolan. Kareler kendiliğinden çekilir.</li></ol>
+      <p>Fotoğraflar telefonundan çıkmaz; bütün hesap cihazda yapılır. Desenli, mat yüzeyler en iyi sonucu verir. Cam, ayna ve saydam nesneler taranamaz.</p>
+      <button class="baglanti" id="ornek">Matın yok mu? Örnek fotoğraflarla dene (7 MB)</button></section>
+  </div>
+</main>
+
+<section id="matEkran" class="ekran">
+  <header class="ust"><button class="geri" data-git="ana">Geri</button><h2>Ölçü matı</h2></header>
+  <div class="govde">
+    <canvas id="matOnizleme" width="630" height="891" aria-label="Mat önizlemesi"></canvas>
+    <button class="dugme birincil" id="matPdf">PDF'i aç veya yazdır</button>
+    <label class="alan">Kâğıttaki 100 mm cetveli ölç, kaç mm çıktı?<span><input type="number" id="cetvel" inputmode="decimal" min="50" max="200" step="0.1" value="100"> mm</span></label>
+    <p class="not">Yazıcı sayfayı küçülttüyse ölçüyü buraya yaz; modelin boyutu buna göre düzeltilir. A3'e büyütülmüş mat da böyle kullanılabilir. Kâğıt kıvrılırsa ölçüler bozulur; sert bir kartona yapıştırmak en iyisi.</p>
+    <p class="not">Beyaz nesne tarayacaksan matın ortasındaki boş alana renkli bir kâğıt koy.</p>
+  </div>
+</section>
+
+<section id="cekim" class="ekran koyu">
+  <video id="video" playsinline muted autoplay></video><canvas id="kaplama"></canvas><div id="flas"></div>
+  <div class="cekUst"><button class="geri" id="cekKapat">Kapat</button><strong id="sayi">0 kare</strong><label class="anahtar"><input type="checkbox" id="oto" checked><span>Otomatik</span></label></div>
+  <p id="yonerge" role="status" aria-live="polite">Kamera açılıyor</p>
+  <div class="cekAlt"><canvas id="kadran" width="400" height="400" aria-label="Çekilen açılar"></canvas><button id="deklansor" aria-label="Kare çek"></button><button class="dugme birincil" id="bitir" disabled>Bitir</button></div>
+</section>
+
+<section id="ayar" class="ekran">
+  <header class="ust"><button class="geri" id="ayarGeri">Geri</button><h2>Modeli oluştur</h2></header>
+  <div class="govde">
+    <div id="kareler" class="kareler"></div><p class="not" id="kareNot"></p>
+    <fieldset class="secim"><legend>Kalite</legend>
+      <label><input type="radio" name="kalite" value="hizli"><span><b>Hızlı</b> Önizleme için</span></label>
+      <label><input type="radio" name="kalite" value="normal" checked><span><b>Normal</b> Çoğu baskı için yeterli</span></label>
+      <label><input type="radio" name="kalite" value="ince"><span><b>İnce</b> En yavaş, yeni telefonlar için</span></label></fieldset>
+    <fieldset class="secim"><legend>Yüzey</legend>
+      <label><input type="radio" name="yuzey" value="1" checked><span><b>Desenli</b> Taş, ahşap, kumaş, boyalı figür</span></label>
+      <label><input type="radio" name="yuzey" value="0"><span><b>Düz veya parlak</b> Yalnız dış hat kullanılır, çukurlar dolu çıkar</span></label></fieldset>
+    <button class="dugme birincil" id="olustur">Modeli oluştur</button>
+    <button class="dugme" id="kareEkle">Kare eklemeye devam et</button>
+  </div>
+</section>
+
+<section id="islem" class="ekran koyu">
+  <div class="islemIc"><canvas id="katman" width="480" height="480"></canvas><h2 id="asama">Hazırlanıyor</h2><p>%<span id="yuzde">0</span></p><p class="not">Ekranı açık tut ve uygulamadan çıkma. iPhone arka planda hesabı durdurur.</p><button class="dugme" id="iptal">İptal et</button></div>
+</section>
+
+<section id="sonuc" class="ekran">
+  <div class="gorucu"><canvas id="tuval" aria-label="3B model"></canvas><button class="geri" id="sonucGeri">Bitti</button><p id="mesgul" hidden>Güncelleniyor</p></div>
+  <div class="govde">
+    <label class="ad"><input id="ad" maxlength="40" aria-label="Model adı"></label>
+    <dl id="bilgi"></dl>
+    <label class="alan">Yükseklik<span><input type="number" id="boy" inputmode="decimal" min="1" step="0.1"> mm</span></label>
+    <div id="duzen">
+      <label class="alan">Alttan kes<span><output id="kesD">0 mm</output></span><input type="range" id="kes" min="0" max="100" value="0"></label>
+      <label class="alan">Yumuşatma<span><output id="yumD">4</output></span><input type="range" id="yum" min="0" max="30" value="4"></label>
+      <label class="alan">Üçgen sayısı<span><output id="ucgD"></output></span><input type="range" id="ucg" min="10" max="300" step="10" value="140"></label>
+    </div>
+    <button class="dugme birincil" id="stl">STL'yi paylaş veya kaydet</button>
+    <div class="ikili"><button class="dugme" id="obj">OBJ</button><button class="dugme tehlike" id="sil">Sil</button></div>
+  </div>
+</section>
+
+<dialog id="uyari"><p></p><form method="dialog"><button class="dugme" value="hayir" id="uyHayir" hidden>Vazgeç</button><button class="dugme birincil" value="evet" id="uyEvet">Tamam</button></form></dialog>
+<script type="module" src="js/uygulama.js"></script>
+</body>
+</html>
