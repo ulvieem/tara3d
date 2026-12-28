@@ -12,10 +12,20 @@ Telefon kamerasıyla nesne tarayıp 3D yazıcı için gerçek ölçülü (mm) ST
 
 ## Kullanım
 
+### Matsız
+
+1. Masaya gazete, dergi ya da desenli bir örtü ser, nesneyi üstüne koy. Tarama boyunca ikisini de oynatma.
+2. **Yeni tarama** ile çevresinde üç yükseklikten dolan. iPhone hareket sensörü izni ister; açı kadranı bununla dolar. Yeni bir açıya gelip sabit durunca kare kendiliğinden çekilir. 30-40 kare hedefle.
+3. Kaliteyi seçip modeli oluştur.
+4. Nesnenin yüksekliğini cetvelle ölçüp sonuç ekranına yaz. Fotoğraftan gerçek ölçü bilinemez; girmezsen STL'nin boyutu tutmaz.
+
+### Ölçü matıyla
+
+Gerçek ölçü kendiliğinden gelir.
+
 1. [`mat.pdf`](mat.pdf) dosyasını A4'e **%100 ölçekte** bas, düz bir zemine ya da kartona yapıştır. Kâğıttaki 100 mm cetveli ölç; farklıysa değeri uygulamadaki mat sayfasına yaz.
 2. Nesneyi matın ortasındaki 110 × 190 mm boş alana koy ve oynatma.
-3. **Yeni tarama** ile çevresinde üç yükseklikten dolan. Yeni bir açıya gelip sabit durunca kare kendiliğinden çekilir. 30-40 kare hedefle.
-4. Kaliteyi seçip modeli oluştur. Boyutu ayarla, gerekirse alttan kes, STL'yi dilimleyicine gönder.
+3. **Ölçü matıyla tara** ile çevresinde dolan, modeli oluştur.
 
 iPhone'un kendi Kamera uygulamasıyla çekilmiş fotoğraflar da **Fotoğraflardan oluştur** ile kullanılabilir. Hepsini aynı yakınlaştırmayla (1x) çek.
 
@@ -23,7 +33,8 @@ iPhone'un kendi Kamera uygulamasıyla çekilmiş fotoğraflar da **Fotoğraflard
 
 - Mat, desenli yüzeyler en iyisidir. Cam, ayna ve saydam nesneler taranamaz.
 - Düz renkli ya da parlak nesnede **Düz veya parlak** seçeneğini kullan. Bu yöntem yalnız dış hattı görür; kâse içi gibi çukurlar dolu çıkar.
-- Beyaz nesnenin altına, matın boş alanına, renkli kâğıt koy.
+- Nesne zeminden farklı renkte olsun: beyaz nesneyi beyaz kâğıda koyma.
+- Matsız taramada düz renkli, desensiz masa ve parlak örtü çalışmaz; ortak nokta bulunamaz.
 - Yaygın, eşit ışık kullan. Nesnenin altı görünmediği için taban düz kapatılır.
 
 ## Nasıl çalışır
@@ -33,6 +44,7 @@ iPhone'un kendi Kamera uygulamasıyla çekilmiş fotoğraflar da **Fotoğraflard
 | Mat | `js/mat.js` | 20 kodlu işaret, bağımlılıksız PDF |
 | Algılama | `js/algila.js` | Uyarlamalı eşik, alt piksel köşe |
 | Kamera | `js/poz.js` | Odak ve bozulmayı da çözen demet ayarlaması |
+| Matsız kamera | `js/ozellik.js`, `js/sfm.js` | SIFT, 5 nokta ve P3P RANSAC, artımlı SfM, zemin düzlemi |
 | Nesne ayırma | `js/maske.js`, `js/zemin.js` | U2Net-p, temiz zemin mozaiği, ortak renk modeli |
 | Hacim | `js/hacim.js` | Görsel kabuk, çok görüntülü derinlik (ZNCC, SGM), TSDF |
 | Mesh | `js/mesh.js` | Yürüyen dörtyüzlüler, Taubin, kuadrik sadeleştirme |
@@ -47,6 +59,15 @@ Poly Haven modellerinden üretilen 42'şer **sentetik** fotoğrafla, Normal kali
 | Boyalı cüce, 130 mm | 0,41 mm | 1,75 mm |
 | Beyaz büst, beyaz kâğıtta, 140 mm | 0,62 mm | 3,78 mm |
 | Parlak porselen sürahi, 100 mm | 0,43 mm | 3,81 mm |
+
+Matsız, 40'ar sentetik fotoğrafla, Normal kalitede (ölçek gerçek değerle eşitlenerek; cetvel hatası ayrıca eklenir):
+
+| Nesne ve zemin | Medyan | %90 |
+|---|---|---|
+| Taş kedi, gazete | 0,24 mm | 0,51 mm |
+| Taş kedi, çıplak ahşap masa | 0,25 mm | 1,87 mm |
+| Boyalı cüce, gazete | 0,55 mm | 2,87 mm |
+| Parlak beyaz sürahi, gazete | 0,48 mm | 6,02 mm |
 
 Gerçek telefonda bulanıklık, kâğıt kıvrılması ve odak değişimi hatayı artırır.
 

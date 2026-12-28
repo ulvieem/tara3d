@@ -49,7 +49,7 @@ export function mozaik(gor, mx, my) {
     for (let c = 0; c < 3; c++) { let a = 1e9, e = -1; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const r = q + j * ZN + i; if (say[r] < 4) { iyi = false; continue; } const v = renk[r * 3 + c]; if (v < a) a = v; if (v > e) e = v; if (sap[r] > s) s = sap[r]; } alt[q * 3 + c] = a; ust[q * 3 + c] = e; }
     ok[q] = iyi && s < 22 ? 1 : 0;
   }
-  return { alt, ust, sap, ok, kaz, mx, my };
+  return { alt, ust, sap, ok, kaz, mx, my, renk };
 }
 
 // Tüm karelerin ortak renk modeli: log(nesne/arka plan) tablosu. Kazançla eşitlenmiş RGB, 24 bölme.
@@ -102,3 +102,27 @@ export function kenarliYumusat(L, rgb, w, h) {
   }
   return A;
 }
+
+/* Matsız mod: kırpıntıdaki hangi pikseller zemin düzleminin kendisi? Mozaik kareye izdüşürülür, küçük
+   kaymalara izin veren yama farkı alınır (kâğıt kıvrılması). Dönen: 0 bilinmiyor, 1 zemin, 2 zemin değil. */
+export function zeminBul(rgb, kam, M, gecerli) {
+  const { w, h, f, cx, cy, R, t } = kam, n = w * h, Z = new Float32Array(n * 3), var_ = new Uint8Array(n), snr = new Float32Array(n), kaz = [1, 1, 1];
+  const C = [-(R[0] * t[0] + R[3] * t[1] + R[6] * t[2]), -(R[1] * t[0] + R[4] * t[1] + R[7] * t[2]), -(R[2] * t[0] + R[5] * t[1] + R[8] * t[2])];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const q = y * w + x, u = (x + .5 - cx) / f, v = (y + .5 - cy) / f, dz = R[2] * u + R[5] * v + R[8]; if (dz > -1e-3 || !gecerli[q]) continue;
+    const s = -C[2] / dz, X = (C[0] + s * (R[0] * u + R[3] * v + R[6]) - M.mx) / ADIM + ZN / 2 - .5, Y = (C[1] + s * (R[1] * u + R[4] * v + R[7]) - M.my) / ADIM + ZN / 2 - .5, a = Math.floor(X), b = Math.floor(Y);
+    if (a < 0 || b < 0 || a >= ZN - 1 || b >= ZN - 1) continue; const o = b * ZN + a; if (!M.ok[o] || !M.ok[o + 1] || !M.ok[o + ZN] || !M.ok[o + ZN + 1]) continue;
+    const e = X - a, g = Y - b; var_[q] = 1; snr[q] = M.sap[o]; for (let c = 0; c < 3; c++) Z[q * 3 + c] = (M.renk[o * 3 + c] * (1 - e) + M.renk[o * 3 + 3 + c] * e) * (1 - g) + (M.renk[(o + ZN) * 3 + c] * (1 - e) + M.renk[(o + ZN) * 3 + 3 + c] * e) * g;
+  }
+  for (let c = 0; c < 3; c++) { const l = []; for (let q = 0; q < n; q += 5) if (var_[q] && rgb[q * 3 + c] > 30 && rgb[q * 3 + c] < 245) l.push(Z[q * 3 + c] / rgb[q * 3 + c]); if (l.length > 80) { l.sort((a, b) => a - b); kaz[c] = Math.min(1.7, Math.max(0.6, l[l.length >> 1])); } }
+  // yerel ortalama (kutu) farkları
+  const r = 3, en = new Float32Array(n).fill(1e9), D = new Float32Array(n), S = new Float64Array((w + 1) * (h + 1)), A = new Float64Array((w + 1) * (h + 1));
+  for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+    for (let y = 0; y < h; y++) { let a = 0, b = 0; for (let x = 0; x < w; x++) { const q = y * w + x, X = x + dx, Y = y + dy, o = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < h && var_[o]) { a += Math.abs(rgb[q * 3] * kaz[0] - Z[o * 3]) + Math.abs(rgb[q * 3 + 1] * kaz[1] - Z[o * 3 + 1]) + Math.abs(rgb[q * 3 + 2] * kaz[2] - Z[o * 3 + 2]); b++; } const i = (y + 1) * (w + 1) + x + 1; S[i] = S[i - w - 1] + a; A[i] = A[i - w - 1] + b; } }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = Math.max(0, x - r), b = Math.max(0, y - r), c = Math.min(w, x + r + 1), d = Math.min(h, y + r + 1), W = w + 1, m = A[d * W + c] - A[b * W + c] - A[d * W + a] + A[b * W + a]; if (m < 12) continue; const v = (S[d * W + c] - S[b * W + c] - S[d * W + a] + S[b * W + a]) / m, q = y * w + x; if (v < en[q]) en[q] = v; }
+  }
+  // yazılı zeminde bulanıklık farkı kaçınılmaz: eşik mozaiğin yerel oynaklığıyla büyür
+  const out = new Uint8Array(n); for (let q = 0; q < n; q++) if (gecerli[q] && en[q] < 1e8) out[q] = en[q] < 34 + 3 * Math.min(12, snr[q]) ? 1 : 2; return out;
+}
+// Zemin olduğu bilinen pikselleri tek renge boya
+export function zemineBoya(rgb, sinif) { const o = [0, 0, 0]; let n = 0; for (let q = 0; q < sinif.length; q++) if (sinif[q] === 1) { for (let c = 0; c < 3; c++) o[c] += rgb[q * 3 + c]; n++; } if (n) for (let q = 0; q < sinif.length; q++) if (sinif[q] === 1) for (let c = 0; c < 3; c++) rgb[q * 3 + c] = o[c] / n; }

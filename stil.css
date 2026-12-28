@@ -68,3 +68,6 @@ dialog{border:0;border-radius:16px;padding:22px;max-width:min(400px,88vw);color:
 @media (min-width:900px){#sonuc.acik{display:grid;grid-template-columns:1fr 420px}.gorucu{height:100dvh}.sahne{height:60dvh}.sahne header{left:calc(50% - 260px);margin:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 #bilgi div:first-child{grid-column:1/-1}
+#olcuGir{background:#ffe3d2;color:#3d1a05;padding:12px 14px;border-radius:12px;font-weight:600}
+#olcuGir:not([hidden])~#boyAlan input{border-color:var(--filament);box-shadow:0 0 0 2px var(--filament)}
+.ikiliSecim{grid-template-columns:1fr 1fr}.ikiliSecim span{text-align:center}
