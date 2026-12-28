@@ -34,7 +34,8 @@ iPhone'un kendi Kamera uygulamasıyla çekilmiş fotoğraflar da **Fotoğraflard
 - Mat, desenli yüzeyler en iyisidir. Cam, ayna ve saydam nesneler taranamaz.
 - Düz renkli ya da parlak nesnede **Düz veya parlak** seçeneğini kullan. Bu yöntem yalnız dış hattı görür; kâse içi gibi çukurlar dolu çıkar.
 - Nesne zeminden farklı renkte olsun: beyaz nesneyi beyaz kâğıda koyma.
-- Matsız taramada düz renkli, desensiz masa ve parlak örtü çalışmaz; ortak nokta bulunamaz.
+- Matsız taramada düz renkli, desensiz masa ve parlak örtü çalışmaz; ortak nokta bulunamaz. Çekim sırasında her kareden sonra **Kare bağlandı** yazmalıdır; kırmızı uyarı sürüyorsa gazete ser.
+- Kupa, vazo gibi parlak kapların içi dolu çıkar.
 - Yaygın, eşit ışık kullan. Nesnenin altı görünmediği için taban düz kapatılır.
 
 ## Nasıl çalışır
@@ -44,7 +45,7 @@ iPhone'un kendi Kamera uygulamasıyla çekilmiş fotoğraflar da **Fotoğraflard
 | Mat | `js/mat.js` | 20 kodlu işaret, bağımlılıksız PDF |
 | Algılama | `js/algila.js` | Uyarlamalı eşik, alt piksel köşe |
 | Kamera | `js/poz.js` | Odak ve bozulmayı da çözen demet ayarlaması |
-| Matsız kamera | `js/ozellik.js`, `js/sfm.js` | SIFT, 5 nokta ve P3P RANSAC, artımlı SfM, zemin düzlemi |
+| Matsız kamera | `js/ozellik.js`, `js/sfm.js`, `js/bag.js` | Yerel kontrast eşitleme, SIFT, 5 nokta ve P3P RANSAC, artımlı SfM, zemin düzlemi |
 | Nesne ayırma | `js/maske.js`, `js/zemin.js` | U2Net-p, temiz zemin mozaiği, ortak renk modeli |
 | Hacim | `js/hacim.js` | Görsel kabuk, çok görüntülü derinlik (ZNCC, SGM), TSDF |
 | Mesh | `js/mesh.js` | Yürüyen dörtyüzlüler, Taubin, kuadrik sadeleştirme |
@@ -68,12 +69,13 @@ Matsız, 40'ar sentetik fotoğrafla, Normal kalitede (ölçek gerçek değerle e
 | Taş kedi, çıplak ahşap masa | 0,25 mm | 1,87 mm |
 | Boyalı cüce, gazete | 0,55 mm | 2,87 mm |
 | Parlak beyaz sürahi, gazete | 0,48 mm | 6,02 mm |
+| Aynı sürahi, düz siyah mouse pad, karanlık ve gürültülü (Hızlı) | 0,41 mm | 6,11 mm |
 
 Gerçek telefonda bulanıklık, kâğıt kıvrılması ve odak değişimi hatayı artırır.
 
 ## Geliştirme
 
-Derleme adımı yoktur. `python3 -m http.server` ile aç, `node test/calistir.mjs` ile testleri çalıştır. Yayındaki dosyalar değişince `sw.js` içindeki `SURUM` değerini (`vendor/` ya da `model/` değişirse `AGIR` değerini de) ve `index.html` içindeki sürüm yazısını artır; yoksa telefonlar eski sürümü kullanır. Eski sürümde (1, 2) takılı kalan telefon için: `yeni.html`.
+Derleme adımı yoktur. `python3 -m http.server` ile aç, `node test/calistir.mjs` ile testleri çalıştır. Yayındaki dosyalar değişince `sw.js` içindeki `SURUM` değerini (`vendor/` ya da `model/` değişirse `AGIR` değerini de) ve `index.html` içindeki sürüm yazısını artır; yoksa telefonlar eski sürümü kullanır. Eski sürümde (1-3) takılı kalan telefon için: `yeni.html`.
 
 ## Üçüncü taraf bileşenler
 

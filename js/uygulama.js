@@ -48,7 +48,9 @@ const say = () => { $('sayi').textContent = `${kareler.length} kare`; $('bitir')
 async function ekle(blob) { const id = await D.kareYaz(blob); kareler.push({ id, blob }); say(); }
 async function kamera(yeni) {
   if (!navigator.mediaDevices?.getUserMedia) return sor('Bu tarayıcı kameraya erişemiyor. Sayfayı Safari veya Chrome ile, https adresinden aç.');
-  cekim ||= new Cekim(ekle); if (yeni) { cekim.sifirla(); kareler = []; await D.kareTemizle(); } cekim.matsiz = matsiz; say(); git('cekim');
+  cekim ||= new Cekim(ekle); if (yeni) { cekim.sifirla(); kareler = []; await D.kareTemizle(); } cekim.matsiz = matsiz; cekim.uyar = async () => {
+    $('oto').checked = false; if (await sor('Son kareler birbirine bağlanamıyor. Böyle devam edersen model çıkmaz. Nesnenin altına ve çevresine gazete ya da desenli bir örtü ser, sonra baştan başla.', { evet: 'Baştan başla', hayir: 'Devam et' })) { cekim.kapat(); $('oto').checked = true; kamera(true); } else $('oto').checked = true;
+  }; say(); git('cekim');
   try { await cekim.ac(); } catch (e) { cekim.kapat(); git(kareler.length ? 'ayar' : 'ana'); sor(e.name === 'NotAllowedError' ? 'Kamera izni verilmedi. iPhone\'da: Ayarlar, Uygulamalar, Safari, Kamera bölümünden izin ver.' : 'Kamera açılamadı. Kamerayı kullanan başka uygulama varsa kapatıp yeniden dene.'); }
 }
 async function basla(m) {

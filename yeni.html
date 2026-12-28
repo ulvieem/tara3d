@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tara3D güncelleniyor</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;padding:24px;text-align:center;background:#11181c;color:#fff;font:600 18px system-ui}a{color:#ff6a1a}</style></head>
-<body><p id="d">Son sürüm yükleniyor…</p><a href="./?v=3">Açılmazsa buraya dokun</a>
+<body><p id="d">Son sürüm yükleniyor…</p><a href="./?v=4">Açılmazsa buraya dokun</a>
 <script type="module">
 // Telefonda kalan eski uygulama önbelleğini siler. Taramalar IndexedDB'de durur, dokunulmaz.
 try {
   // Kayıt silinmez: önbelleği boşalan eski işçi ağa geçer, yeni sayfa da onu sw.js'in son haliyle değiştirir.
-  if ('caches' in self) for (const k of ['tara3d-1', 'tara3d-2']) await caches.delete(k);
-  const js = ['uygulama', 'cekim', 'gorucu', 'depo', 'isci', 'yardimci', 'boru', 'mat', 'algila', 'poz', 'kirp', 'maske', 'zemin', 'ozellik', 'sfm', 'hacim', 'mesh'].map(a => `js/${a}.js`);
-  await Promise.all(['./', './?v=3', 'stil.css', ...js].map(u => fetch(u, { cache: 'reload' })));
+  if ('caches' in self) for (const k of ['tara3d-1', 'tara3d-2', 'tara3d-3']) await caches.delete(k);
+  const js = ['uygulama', 'cekim', 'bag', 'gorucu', 'depo', 'isci', 'yardimci', 'boru', 'mat', 'algila', 'poz', 'kirp', 'maske', 'zemin', 'ozellik', 'sfm', 'hacim', 'mesh'].map(a => `js/${a}.js`);
+  await Promise.all(['./', './?v=4', 'stil.css', ...js].map(u => fetch(u, { cache: 'reload' })));
 } catch (e) { console.error(e); }
-location.replace('./?v=3');
+location.replace('./?v=4');
 </script></body></html>

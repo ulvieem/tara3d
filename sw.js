@@ -1,7 +1,7 @@
 // Çevrimdışı kullanım. Yayın değişince SURUM artırılır.
-const SURUM = 'tara3d-3', AGIR = 'tara3d-agir-1'; // AGIR: büyük, nadiren değişen dosyalar; değişirse numarasını artır
+const SURUM = 'tara3d-4', AGIR = 'tara3d-agir-1'; // AGIR: büyük, nadiren değişen dosyalar; değişirse numarasını artır
 const TEMEL = ['./', 'index.html', 'stil.css', 'manifest.webmanifest', 'mat.pdf', 'ikon/192.png', 'ikon/180.png', 'ornek/kedi.stl',
-  ...['uygulama', 'cekim', 'gorucu', 'depo', 'isci', 'yardimci', 'boru', 'mat', 'algila', 'poz', 'kirp', 'maske', 'zemin', 'ozellik', 'sfm', 'hacim', 'mesh'].map(a => `js/${a}.js`)];
+  ...['uygulama', 'cekim', 'bag', 'gorucu', 'depo', 'isci', 'yardimci', 'boru', 'mat', 'algila', 'poz', 'kirp', 'maske', 'zemin', 'ozellik', 'sfm', 'hacim', 'mesh'].map(a => `js/${a}.js`)];
 const BUYUK = ['vendor/three.js', 'vendor/ort.wasm.min.mjs', 'vendor/ort-wasm-simd-threaded.mjs', 'vendor/ort-wasm-simd-threaded.wasm', 'model/u2netp.onnx'];
 self.addEventListener('install', e => e.waitUntil((async () => {
   const b = await caches.open(AGIR); for (const u of BUYUK) if (!await b.match(u)) await b.add(new Request(u, { cache: 'reload' }));

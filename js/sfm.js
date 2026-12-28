@@ -108,6 +108,13 @@ function demet(kam, nk, K, olcek, tur, { sabitK = false, sabit = null } = {}) {
   }
 }
 
+// Doğrulanmış ikili eşleşmelerin kaçı ortak çözümün epipolar geometrisine uyuyor? Düşükse çözüm yanlıştır.
+// (Dönüşleri karşılaştırmak yetmez: düz masada iki kareden çıkan dönüş iki anlamlıdır.)
+function uyumOlc(C, kam, nrm, es) {
+  let a = 0, b = 0; for (const c of C) { const p = kam[c.i], q = kam[c.j]; if (!p || !q) continue; const R = carp(q.R, dvr(p.R)), d = top3(R, p.t), t = q.t.map((v, i) => v - d[i]), l = Math.hypot(...t); if (l < 1e-6) continue; const E = carp([0, -t[2], t[1], t[2], 0, -t[0], -t[1], t[0], 0].map(v => v / l), R);
+    let iyi = 0; for (const [i, j] of c.m) if (sampson(E, nrm(c.i, i), nrm(c.j, j)) < es * es) iyi++; b++; if (iyi > c.m.length * 0.6) a++; } return b ? a / b : 0;
+}
+
 /* oz: [{n,x,y,w,h}] , ciftler: [{i,j,m:Int32Array(çiftler)}]. Dönen {K:[f,k1,0,0], pozlar, noktalar} (ölçek keyfi) */
 export function yapiCoz(oz, ciftler, { f0 = 0.76, ilerleme = () => {} } = {}) {
   tohum = 1; const n = oz.length, K = [f0, 0], olcek = Math.max(oz[0].w, oz[0].h);
@@ -128,10 +135,10 @@ export function yapiCoz(oz, ciftler, { f0 = 0.76, ilerleme = () => {} } = {}) {
   const ayarla = (tur, es, sec_) => { const L = [], kay = []; iz.forEach((t, a) => { if (!t.X) return; const g = t.g.filter(([i]) => kam[i] && !at.has(a * 4096 + i)); if (g.length < 2) { t.X = null; return; } L.push({ X: t.X, g: g.map(([i, k]) => [i, ...goz(i, k)]) }); kay.push(a); });
     demet(kam, L, K, olcek, tur, sec_); L.forEach((p, q) => { iz[kay[q]].X = p.X; }); let sil = 0; iz.forEach((t, a) => { if (!t.X) return; let iyi = 0; for (const [i, k] of t.g) if (kam[i]) { const s = a * 4096 + i; if (sapma(kam[i], t.X, i, k) > es) { if (!at.has(s)) sil++; at.add(s); } else { at.delete(s); iyi++; } } if (iyi < 2) t.X = null; }); return sil; };
   // başlangıç çifti: çok eşleşme ve yeterli açı
-  const bs = C.filter(c => c.aci > 5 && c.aci < 45).sort((a, b) => b.m.length * Math.min(b.aci, 16) - a.m.length * Math.min(a.aci, 16)).slice(0, 12); if (!bs.length) return null;
+  const bs = C.filter(c => c.aci > 5 && c.aci < 45).sort((a, b) => b.m.length * Math.min(b.aci, 16) - a.m.length * Math.min(a.aci, 16)).slice(0, 5); if (!bs.length) return null;
   const dene = c => { kam.fill(null); at.clear(); iz.forEach(t => { t.X = null; }); K[0] = f0; K[1] = 0; kam[c.i] = { R: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, 0] }; kam[c.j] = { R: [...c.R], t: [...c.t] }; cogalt(5); ayarla(12, 4, { sabitK: true, sabit: new Set([c.i]) }); return iz.reduce((s, t) => s + (t.X ? 1 : 0), 0); };
   let en = null; for (const c of bs) {
-    if (en && en.sayi > n * 0.9) break; if (dene(c) < 15) continue;
+    if (en && en.sayi > n * 0.9 && en.uyum > 0.8) break; if (dene(c) < 15) continue;
     // sıradaki kareler
     const atla = new Map(); let kay = 2, son = 2;
     for (;;) {
@@ -144,9 +151,9 @@ export function yapiCoz(oz, ciftler, { f0 = 0.76, ilerleme = () => {} } = {}) {
       cogalt(4); if (kay - son >= Math.max(1, kay * 0.2) || kay < 6) { ayarla(kay < 6 ? 8 : 5, 3.5, { sabitK: kay < 5 }); son = kay; } ilerleme(0.4 + 0.5 * kay / n);
     }
     for (let t = 0; t < 3; t++) { ayarla(12, t ? 2.2 : 3); cogalt(2.5); } ayarla(20, 2);
-    const sayi = kam.filter(Boolean).length; if (!en || sayi > en.sayi) en = { sayi, kam: kam.map(k => k && { R: [...k.R], t: [...k.t] }), K: [...K], nk: iz.map((t, a) => t.X && { X: [...t.X], g: t.g.filter(([i]) => kam[i] && !at.has(a * 4096 + i)).map(g => g[0]) }).filter(Boolean) };
+    const sayi = kam.filter(Boolean).length, uyum = uyumOlc(C, kam, nrm, 3 / olcek / K[0]); if (!en || sayi * uyum > en.sayi * en.uyum) en = { sayi, uyum, kam: kam.map(k => k && { R: [...k.R], t: [...k.t] }), K: [...K], nk: iz.map((t, a) => t.X && { X: [...t.X], g: t.g.filter(([i]) => kam[i] && !at.has(a * 4096 + i)).map(g => g[0]) }).filter(Boolean) };
   }
-  ilerleme(1); return en && { K: [en.K[0], en.K[1], 0, 0], pozlar: en.kam, noktalar: en.nk, sayi: en.sayi, cift: C.length };
+  ilerleme(1); return en && { K: [en.K[0], en.K[1], 0, 0], pozlar: en.kam, noktalar: en.nk, sayi: en.sayi, uyum: en.uyum, cift: C.length };
 }
 function pozInce(k, L, K, olcek) { // noktalar sabit, tek kamera (Huber)
   for (let it = 0; it < 12; it++) { const A = new Float64Array(36), b = new Float64Array(6);

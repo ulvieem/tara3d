@@ -19,7 +19,7 @@ export async function sensorIzni() {
 
 export class Cekim {
   constructor(kareAlindi) { this.v = $('video'); this.al = kareAlindi; this.k = document.createElement('canvas'); this.x = this.k.getContext('2d', { willReadFrequently: true }); this.tam = document.createElement('canvas'); this.sifirla(); }
-  sifirla() { this.dolu = HALKA.map(h => new Uint8Array(h.n)); this.adet = 0; this.K = null; this.gozlem = []; this.net = []; this.sonKare = null; this.sonAn = 0; this.matsiz = false; yon = null; }
+  sifirla() { this.dolu = HALKA.map(h => new Uint8Array(h.n)); this.adet = 0; this.K = null; this.gozlem = []; this.net = []; this.sonKare = null; this.sonAn = 0; this.matsiz = false; this.kopuk = 0; this.bagli = 0; this.bagIsci?.terminate(); this.bagIsci = null; $('bag').hidden = true; yon = null; }
   async ac() {
     this.akis = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } } });
     this.v.srcObject = this.akis; await this.v.play(); this.calis = true; this.onceki = null; this.dur = 0; this.kadran(null);
@@ -27,6 +27,17 @@ export class Cekim {
     const don = () => { if (!this.calis) return; const t = performance.now(); try { this.tik(); } catch (e) { console.error(e); } setTimeout(don, Math.max(30, 110 - (performance.now() - t))); }; don();
   }
   kapat() { this.calis = false; this.akis?.getTracks().forEach(t => t.stop()); this.v.srcObject = null; this.kilit?.release?.().catch(() => {}); }
+  // Kareyi arka planda öncekilerle eşleştir, sonucu hemen göster
+  bagla(g, V, H) {
+    if (!this.bagIsci) { this.bagIsci = new Worker(new URL('./bag.js', import.meta.url), { type: 'module' }); this.bagIsci.onmessage = ({ data }) => this.bagSonuc(data); this.bagIsci.onerror = e => { console.error(e.message); $('bag').hidden = true; }; }
+    const s = Math.max(1, Math.max(V, H) / 960), w = Math.round(V / s), h = Math.round(H / s), k = document.createElement('canvas'); k.width = w; k.height = h; const x = k.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(this.tam, 0, 0, w, h); const gri = griYap(x.getImageData(0, 0, w, h).data, w, h); this.bagIsci.postMessage({ gri, w, h }, [gri.buffer]);
+  }
+  bagSonuc({ ilk, bag, nokta }) {
+    const b = $('bag'); b.hidden = false; const iyi = bag >= 14, az = nokta < 150;
+    if (ilk ? !az : iyi) { this.kopuk = 0; if (!ilk) this.bagli++; b.className = 'iyi'; b.textContent = ilk ? 'Zemin uygun' : 'Kare bağlandı'; }
+    else { this.kopuk++; b.className = 'kotu'; b.textContent = az || this.kopuk > 3 ? 'Zeminde desen yetersiz, altına gazete ser' : 'Bu kare bağlanmadı, bir adım geri dön'; navigator.vibrate?.([60, 60, 60]); }
+    if (this.kopuk === 4) this.uyar?.();
+  }
   yaz(m) { if (this.son !== m) { this.son = m; $('yonerge').textContent = m; } }
   tik() {
     const V = this.v.videoWidth, H = this.v.videoHeight; if (!V || this.mesgul) return;
@@ -82,6 +93,7 @@ export class Cekim {
       if (this.matsiz && hb < 0 && yon && performance.now() - yon.t < 1000) { const d = yon.d, el = Math.asin(-d[2]) * 57.2958; hb = HALKA.findIndex(q => el >= q.alt && el < q.ust); if (hb >= 0) ds = Math.floor((Math.atan2(-d[1], -d[0]) * 57.2958 + 360) % 360 / 360 * HALKA[hb].n) % HALKA[hb].n; }
       this.sonKare = this.simdi; this.sonAn = performance.now(); if (!this.matsiz && hb < 0) { const r = kalibre([{ w: V, h: H, isaretler: m }], { sabitK: this.K || [0.76, 0, 0, 0] }).pozlar[0]; if (r) { const c = kameraYeri(r), el = Math.asin(c[2] / Math.hypot(...c)) * 57.3, az = (Math.atan2(c[1], c[0]) * 57.3 + 360) % 360; hb = HALKA.findIndex(q => el >= q.alt && el < q.ust); if (hb >= 0) ds = Math.floor(az / 360 * HALKA[hb].n) % HALKA[hb].n; } }
       if (hb >= 0) this.dolu[hb][ds] = 1; const f = $('flas'); f.classList.remove('yan'); void f.offsetWidth; f.classList.add('yan'); navigator.vibrate?.(20);
+      if (this.matsiz) this.bagla(g, V, H);
       await this.al(blob);
     } catch (e) { console.error(e); this.yaz('Kare kaydedilemedi. Depolama dolu olabilir.'); } finally { this.mesgul = false; }
   }

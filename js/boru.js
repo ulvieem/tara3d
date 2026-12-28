@@ -38,12 +38,14 @@ export async function matsizPoz(oz, eslestirToplu, ilerleme = () => {}) {
   const n = oz.length, hep = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) hep.push([i, j]);
   const kaba = await eslestirToplu(hep, 500, 0.85), say = hep.map((c, k) => [c, kaba[k].length]); ilerleme(0.15);
   const sec = new Set(); for (let i = 0; i < n; i++) say.filter(([c]) => c[0] === i || c[1] === i).sort((a, b) => b[1] - a[1]).slice(0, 10).forEach(s => sec.add(s[0]));
+  hep.forEach(c => { if (c[1] - c[0] <= 2) sec.add(c); }); // art arda çekilenler hep denenir
   const L = [...sec], m = await eslestirToplu(L, 1e9, 0.8); ilerleme(0.4);
-  const C = L.map(([i, j], k) => ({ i, j, m: m[k] })).filter(c => c.m.length >= 40), r = C.length ? yapiCoz(oz, C, { ilerleme: o => ilerleme(0.4 + 0.6 * o) }) : null;
+  const C = L.map(([i, j], k) => ({ i, j, m: m[k] })).filter(c => c.m.length >= 36), r = C.length ? yapiCoz(oz, C, { ilerleme: o => ilerleme(0.4 + 0.6 * o) }) : null;
   const yardim = ' Nesnenin altına gazete ya da desenli bir örtü serin, kareler arasında küçük adımlarla ilerleyin.';
   if (!r || r.sayi < Math.max(8, n * 0.4)) throw new TaramaHatasi(`${n} karenin yalnızca ${r ? r.sayi : 0} tanesi birbirine bağlanabildi.` + yardim);
+  if (r.uyum < 0.6) throw new TaramaHatasi('Kareler tutarlı biçimde birleştirilemedi.' + yardim);
   const z = zemineOturt(r); if (!z) throw new TaramaHatasi('Zemin düzlemi bulunamadı.' + yardim);
-  return { K: r.K, pozlar: z.pozlar, sayi: r.sayi, duzlem: z.duzlem };
+  return { K: r.K, pozlar: z.pozlar, sayi: r.sayi, duzlem: z.duzlem, uyum: r.uyum };
 }
 
 // En çok `adet` işi aynı anda yürüt, sırayı koru

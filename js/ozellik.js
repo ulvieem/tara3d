@@ -10,6 +10,14 @@ function gauss(a, w, h, s) {
   return c;
 }
 
+// Yerel kontrast eşitleme: karanlık ve soluk yüzeylerin (siyah örtü, koyu ahşap) dokusunu öne çıkarır
+export function esitle(g, w, h) {
+  const W = w + 1, S = new Float64Array(W * (h + 1)), K = new Float64Array(W * (h + 1)), r = Math.round(Math.max(w, h) / 40), o = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) { let a = 0, b = 0; for (let x = 0; x < w; x++) { const v = g[y * w + x]; a += v; b += v * v; S[(y + 1) * W + x + 1] = S[y * W + x + 1] + a; K[(y + 1) * W + x + 1] = K[y * W + x + 1] + b; } }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = Math.max(0, x - r), b = Math.max(0, y - r), c = Math.min(w, x + r + 1), d = Math.min(h, y + r + 1), n = (c - a) * (d - b), t = A => A[d * W + c] - A[b * W + c] - A[d * W + a] + A[b * W + a], m = t(S) / n, s = Math.sqrt(Math.max(0, t(K) / n - m * m)); o[y * w + x] = Math.max(0, Math.min(255, 128 + 48 * (g[y * w + x] - m) / (s + 5))); }
+  return o;
+}
+
 // gri (Uint8) -> {n, x, y, olcek, d:Uint8Array(n*128)}; koordinatlar tam çözünürlükte, piksel merkezi +0.5. Ölçeğe göre büyükten küçüğe.
 export function sift(gri, w, h, enCok = 1800) {
   const S = 3, s0 = 1.6, K = 2 ** (1 / S); let g = gauss(Float32Array.from(gri, v => v / 255), w, h, Math.sqrt(s0 * s0 - 0.25)); const aday = [], piramit = [];
