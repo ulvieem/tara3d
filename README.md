@@ -73,7 +73,7 @@ Gerçek telefonda bulanıklık, kâğıt kıvrılması ve odak değişimi hatay�
 
 ## Geliştirme
 
-Derleme adımı yoktur. `python3 -m http.server` ile aç, `node test/calistir.mjs` ile testleri çalıştır. Yayındaki dosyalar değişince `sw.js` içindeki `SURUM` değerini artır; yoksa telefonlar eski sürümü kullanır.
+Derleme adımı yoktur. `python3 -m http.server` ile aç, `node test/calistir.mjs` ile testleri çalıştır. Yayındaki dosyalar değişince `sw.js` içindeki `SURUM` değerini (`vendor/` ya da `model/` değişirse `AGIR` değerini de) ve `index.html` içindeki sürüm yazısını artır; yoksa telefonlar eski sürümü kullanır. Eski sürümde (1, 2) takılı kalan telefon için: `yeni.html`.
 
 ## Üçüncü taraf bileşenler
 

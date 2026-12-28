@@ -142,4 +142,10 @@ async function listele() {
 }
 git('ana');
 navigator.storage?.persist?.();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(console.error);
+// Yeni sürüm hazır olunca ana ekrandayken kendiliğinden yenile; tarama ya da sonuç ekranını bölme
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  let bekliyor = false; const eski = !!navigator.serviceWorker.controller, yenile = () => { if (bekliyor && $('ana').classList.contains('acik')) { bekliyor = false; location.reload(); } };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { bekliyor = eski; yenile(); });
+  new MutationObserver(yenile).observe($('ana'), { attributes: true, attributeFilter: ['class'] });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { r.update().catch(() => {}); document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); }).catch(console.error);
+}
